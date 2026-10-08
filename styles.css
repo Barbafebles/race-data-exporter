@@ -29,3 +29,19 @@
 .settings-group h2,.settings-heading{font-size:15px;margin:0 0 12px;color:#fff}
 .mode-explanation{font-size:12px;line-height:1.55;color:#d0dce7;margin:10px 0 0}
 @media(max-width:430px){.wear-header{align-items:flex-start;flex-direction:column;gap:3px}.wear-header span{text-align:left}.player-stats{gap:4px}.player-metric{padding:7px 5px}.player-metric-value{font-size:16px}}
+
+/* ---- Vista jugador v6: resumen, titulares y tablas ---- */
+.dashboard{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dash-card{background:var(--card,#1a2027);border:1px solid var(--line,#2b333d);border-radius:10px;padding:10px}
+.dash-icon{font-size:18px}
+.dash-title{display:block;font-size:10px;color:var(--muted,#9aa7b4);text-transform:uppercase;letter-spacing:.4px;margin:4px 0 2px}
+.dash-value{font-size:15px;font-weight:700}
+.dash-hint{display:block;color:var(--muted,#9aa7b4);font-size:11px;margin-top:4px;line-height:1.4}
+.headline{display:block;font-size:11px;color:var(--muted,#9aa7b4);font-weight:400;margin-top:2px;line-height:1.4}
+.player-worst{font-weight:600;font-size:12px;margin:6px 0 2px}
+table.data-table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:12px}
+table.data-table th,table.data-table td{border-bottom:1px solid var(--line,#2b333d);padding:5px 6px;text-align:left;vertical-align:top}
+table.data-table th{color:var(--muted,#9aa7b4);font-size:10px;text-transform:uppercase;letter-spacing:.4px}
+table.data-table td:first-child{white-space:nowrap}
+.table-wrap{overflow-x:auto}
+.player-subhead{margin:10px 0 4px;font-size:13px}
