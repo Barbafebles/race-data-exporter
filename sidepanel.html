@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPRO Race Engineer</title><link rel="stylesheet" href="styles.css"></head>
+<body class="panel"><main class="app-shell">
+<header class="gpro-head"><div><strong>GPRO Race Engineer</strong><small>Datos de tu cuenta · solo lectura</small></div><span id="quota" class="quota">API —</span></header>
+<nav class="toolbar"><button id="fetch" class="primary">Actualizar datos</button><button id="download" disabled>Exportar</button><a href="#" id="openOptions">Ajustes</a></nav>
+<div id="progress" class="progress hidden"><div id="bar"></div><span id="plabel"></span></div><p id="notice" class="notice">Pulsa «Actualizar datos» para consultar GPRO.</p>
+<section class="summary"><div><b id="metric-ok">—</b><span>con datos</span></div><div><b id="metric-pending">—</b><span>pendientes</span></div><div><b id="metric-total">—</b><span>total</span></div></section>
+<section><div class="section-title"><div><h2>Datos GPRO</h2><small id="view-mode-label">Vista jugador · Cambiar en Ajustes</small></div><span class="section-indicator">SIN CONSULTAR</span></div><div id="blocks" class="blocks"><div class="empty">Los bloques aparecerán aquí después de actualizar.</div></div></section>
+<details class="technical"><summary>Estado técnico de consultas</summary><div class="table-wrap"><table id="status"><thead><tr><th>Sección</th><th>Estado</th><th>Campos</th></tr></thead><tbody></tbody></table></div></details>
+<footer>GPRO Race Engineer · consulta y exportación</footer>
+</main><script src="vendor/xlsx.full.min.js"></script><script type="module" src="sidepanel.js"></script></body></html>
