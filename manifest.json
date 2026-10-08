@@ -1,12 +1,25 @@
 {
-  "action": {"default_title": "Abrir GPRO Race Engineer"},
-  "background": {"service_worker": "background.js", "type": "module"},
+  "action": {
+    "default_title": "Abrir GPRO Race Engineer"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "description": "Ingeniero de carrera GPRO: modo jugador y vista técnica, API y exportación de datos.",
-  "host_permissions": ["https://www.gpro.net/*", "https://api.gpro.net/*"],
+  "host_permissions": [
+    "https://www.gpro.net/*",
+    "https://api.gpro.net/*"
+  ],
   "manifest_version": 3,
   "name": "GPRO Race Engineer",
   "options_page": "options.html",
-  "permissions": ["storage", "sidePanel"],
-  "side_panel": {"default_path": "sidepanel.html"},
-  "version": "0.5.0"
+  "permissions": [
+    "storage",
+    "sidePanel"
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "version": "0.6.0"
 }
