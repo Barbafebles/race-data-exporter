@@ -74,6 +74,24 @@ function printable(v){
   if(typeof v==='number')return formatNumber(v);
   return String(v ?? '—');
 }
+// Ayudas para la vista jugador v6.
+const isNum=v=>typeof v==='number'&&Number.isFinite(v);
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:undefined;};
+const round1=v=>Math.round(v*10)/10;
+// Segundos -> "m:ss.mmm" (p. ej. 95.123 -> "1:35.123").
+export function formatTime(sec){
+  const n=Number(sec);
+  if(!Number.isFinite(n)||n<0)return String(sec);
+  const m=Math.floor(n/60);
+  const s=(n-m*60).toFixed(3).padStart(6,'0');
+  return `${m}:${s}`;
+}
+// Primer valor definido entre una lista de nombres de campo alternativos.
+function findVal(data,keys){
+  for(const k of keys){if(data[k]!==undefined&&data[k]!==null&&data[k]!=='')return data[k];}
+  return undefined;
+}
+const TIME_KEY=/^(lapTime|bestLap|raceTime|avgLap|fastestLap)$/i;
 function fieldLabel(k){
   const last=k.split('.').pop().replace(/\[\d+\]/g,'');
   if(FIELD_LABELS[last])return FIELD_LABELS[last];
@@ -86,6 +104,14 @@ function metric(parent,label,value,description){
   addText(b,'strong','player-metric-value',printable(value));
   if(description)addText(b,'small','player-hint',description);
   parent.appendChild(b);
+}
+function worstPart(data){
+  let worst=null;
+  for(const [name,key] of ELEMENTS){
+    const wear=num(data[`usa${key}`]);
+    if(isNum(wear)&&(!worst||wear>worst.wear))worst={name,wear};
+  }
+  return worst;
 }
 function carView(root,data){
   let shown=0;
@@ -101,8 +127,12 @@ function carView(root,data){
     if(level === undefined && wear===undefined)continue;
     entries.push({name,level,wear});
   }
+  // Ordenar por desgaste descendente: lo más urgente primero.
+  entries.sort((a,b)=>(num(b.wear)??-1)-(num(a.wear)??-1));
   if(entries.length){
     addText(root,'h4','player-subhead','Estado de las piezas');
+    const worst=worstPart(data);
+    if(worst)addText(root,'p','player-worst',`La pieza más desgastada es ${worst.name} (${worst.wear}%).`);
     addText(root,'p','player-hint','La barra indica desgaste acumulado, no una predicción de avería.');
     const group=node('div','wear-list');
     for(const e of entries){
@@ -153,11 +183,19 @@ function commonView(root,data,section){
       const item=node('div','fact-row');
       const title=addText(item,'span','fact-name',fieldLabel(k));
       if(EXPLAIN[k])title.title=EXPLAIN[k];
-      addText(item,'strong','fact-value',printable(v));grid.appendChild(item);
+      const display=TIME_KEY.test(k)&&isNum(num(v))?formatTime(v):printable(v);
+      addText(item,'strong','fact-value',display);grid.appendChild(item);
     }
     root.appendChild(grid);
   }else if(!root.querySelector('.record-summary')){
     addText(root,'p','player-hint','Esta sección contiene datos detallados. Puedes exportarlos o cambiar a Vista técnica para examinarlos.');
+  }
+  // Tablas legibles en vez de volcado de campos.
+  if(section==='Práctica Q1'||section==='Vuelta Q2'||section==='Setup carrera'||section==='Circuito siguiente'){
+    const wt=weatherTable(data);if(wt)root.appendChild(wt);
+  }
+  if(section==='Testing'||section==='Análisis carrera'||section==='Repetición carrera'){
+    const st=stintTable(data);if(st)root.appendChild(st);
   }
   if((section==='Análisis carrera'||section==='Repetición carrera') && Object.keys(data).some(k=>Array.isArray(data[k]))){
     addText(root,'p','player-hint','Las vueltas y paradas detalladas se conservan en la exportación y en Vista técnica.');
@@ -186,4 +224,180 @@ export function renderTechnicalData(section,data,route,fields){
   const code=node('pre','json-output',JSON.stringify(data,null,2));
   code.setAttribute('tabindex','0');root.appendChild(code);
   return root;
+}
+
+// ---- Vista jugador v6: titulares, resumen, meteo y stints ----
+
+// Resumen de una línea por sección, para mostrar sin desplegar.
+export function headlineFor(section,data){
+  if(!data||typeof data!=='object')return '';
+  const money=findVal(data,['cash','money','balance']);
+  switch(section){
+    case 'Oficina':{
+      const parts=[];
+      const s=findVal(data,['season']),r=findVal(data,['race']),g=findVal(data,['group']);
+      if(s!==undefined)parts.push('T'+s);
+      if(r!==undefined)parts.push('Carrera '+r);
+      if(g!==undefined)parts.push(String(g));
+      if(money!==undefined)parts.push(formatNumber(money)+' $');
+      return parts.join(' · ');
+    }
+    case 'Coche':{
+      const parts=[];
+      const p=findVal(data,['carPower']),h=findVal(data,['carHandl']),a=findVal(data,['carAccel']);
+      if(p!==undefined&&h!==undefined&&a!==undefined)parts.push(`${p}/${h}/${a}`);
+      const w=worstPart(data);
+      if(w)parts.push(`peor pieza: ${w.name} (${w.wear}%)`);
+      return parts.join(' · ');
+    }
+    case 'Piloto':{
+      const n=findVal(data,['name','driName','driverName']);
+      const o=findVal(data,['overall']);
+      return [n!==undefined?String(n):'',o!==undefined?`valoración ${o}`:''].filter(Boolean).join(' · ');
+    }
+    case 'Circuito siguiente':case 'Calendario':{
+      const t=findVal(data,['trackName','track','circuit']);
+      const laps=findVal(data,['laps','totalLaps']);
+      return [t!==undefined?String(t):'',laps!==undefined?`${laps} vueltas`:''].filter(Boolean).join(' · ');
+    }
+    case 'Práctica Q1':case 'Vuelta Q2':{
+      const laps=findVal(data,['lapsDone','laps']);
+      const best=findVal(data,['bestLap','lapTime']);
+      return [laps!==undefined?`${laps} vueltas`:'',best!==undefined&&isNum(num(best))?`mejor vuelta ${formatTime(best)}`:''].filter(Boolean).join(' · ');
+    }
+    default:return '';
+  }
+}
+
+// Tarjetas de resumen con lo esencial: dinero, coche, próxima carrera y piloto.
+export function renderDashboard(byName){
+  const cards=[];
+  const office=byName['Oficina'],car=byName['Coche'];
+  const driver=byName['Piloto']||byName['Perfil piloto privado'];
+  const next=byName['Circuito siguiente']||byName['Calendario'];
+  if(office&&typeof office==='object'){
+    const money=findVal(office,['cash','money','balance']);
+    if(money!==undefined)cards.push({icon:'💰',title:'Dinero disponible',value:formatNumber(money)+' $',hint:headlineFor('Oficina',office)});
+  }
+  if(car&&typeof car==='object'){
+    const p=findVal(car,['carPower']),h=findVal(car,['carHandl']),a=findVal(car,['carAccel']);
+    if(p!==undefined&&h!==undefined&&a!==undefined){
+      const w=worstPart(car);
+      cards.push({icon:'🏎️',title:'Coche (Potencia · Manejo · Aceleración)',value:`${p} · ${h} · ${a}`,hint:w?`Peor pieza: ${w.name} (${w.wear}%)`:''});
+    }
+  }
+  if(next&&typeof next==='object'){
+    const t=findVal(next,['trackName','track','circuit']);
+    const laps=findVal(next,['laps','totalLaps']);
+    if(t!==undefined)cards.push({icon:'📍',title:'Próxima carrera',value:String(t),hint:laps!==undefined?`${laps} vueltas`:''});
+  }
+  if(driver&&typeof driver==='object'){
+    const n=findVal(driver,['name','driName','driverName']);
+    const o=findVal(driver,['overall']);
+    if(n!==undefined)cards.push({icon:'🧑‍✈️',title:'Piloto',value:String(n),hint:o!==undefined?`Valoración: ${o}`:''});
+  }
+  if(cards.length<2)return null;
+  const wrap=node('div','dashboard');
+  for(const c of cards){
+    const card=node('div','dash-card');
+    addText(card,'span','dash-icon',c.icon);
+    addText(card,'span','dash-title',c.title);
+    addText(card,'strong','dash-value',c.value);
+    if(c.hint)addText(card,'small','dash-hint',c.hint);
+    wrap.appendChild(card);
+  }
+  return wrap;
+}
+
+// Tabla de meteo por intervalos (raceQ1…raceQ4) en vez del objeto en bruto.
+function weatherTable(data){
+  const w=data&&typeof data==='object'?data.weather:null;
+  if(!w||typeof w!=='object'||Array.isArray(w))return null;
+  const rows=Object.entries(w);
+  if(!rows.length)return null;
+  const subKeys=[];
+  for(const [,info] of rows){
+    if(info&&typeof info==='object'&&!Array.isArray(info))
+      for(const k of Object.keys(info))if(!subKeys.includes(k))subKeys.push(k);
+  }
+  const wrap=node('div','table-wrap');
+  addText(wrap,'h4','player-subhead','Meteo por intervalos');
+  const table=node('table','data-table');
+  const thead=node('thead'),hr=node('tr');
+  addText(hr,'th','','Intervalo');
+  if(subKeys.length)for(const k of subKeys.slice(0,4))addText(hr,'th','',fieldLabel(k));
+  else addText(hr,'th','','Detalle');
+  thead.appendChild(hr);table.appendChild(thead);
+  const tb=node('tbody');
+  for(const [interval,info] of rows.slice(0,8)){
+    const tr=node('tr');
+    addText(tr,'td','',String(interval).replace(/^race/i,''));
+    if(subKeys.length)for(const k of subKeys.slice(0,4)){
+      const v=info&&typeof info==='object'?info[k]:undefined;
+      addText(tr,'td','',v===undefined?'—':printable(v));
+    }
+    else addText(tr,'td','',printable(info));
+    tb.appendChild(tr);
+  }
+  table.appendChild(tb);wrap.appendChild(table);
+  return wrap;
+}
+
+// Localiza un array de stints (objetos con combustible/neumáticos/vueltas).
+const STINT_KEYS=['setFuel','fuelLeft','startFuel','finishFuel','tyreCond','tyreWear','laps','lapsDone','lapTime','setTyres'];
+function findStints(data){
+  for(const v of Object.values(data)){
+    if(Array.isArray(v)&&v.length&&v[0]&&typeof v[0]==='object'){
+      if(Object.keys(v[0]).some(k=>STINT_KEYS.includes(k)))return v;
+    }
+  }
+  return null;
+}
+
+// Tabla de stints con combustible usado y desgaste calculados de tus datos.
+function stintTable(data){
+  const stints=findStints(data);
+  if(!stints)return null;
+  const get=(s,keys)=>{for(const k of keys){if(s[k]!==undefined&&s[k]!==null&&s[k]!=='')return s[k];}return undefined;};
+  const rows=stints.map((s,i)=>{
+    const fuelStart=num(get(s,['setFuel','startFuel']));
+    const fuelEnd=num(get(s,['fuelLeft','finishFuel']));
+    const tyre=num(get(s,['tyreCond']));
+    return {
+      n:i+1,
+      laps:get(s,['laps','lapsDone']),
+      fuelStart:isNum(fuelStart)?round1(fuelStart):undefined,
+      fuelEnd:isNum(fuelEnd)?round1(fuelEnd):undefined,
+      fuelUsed:isNum(fuelStart)&&isNum(fuelEnd)?round1(fuelStart-fuelEnd):undefined,
+      tyre:isNum(tyre)?round1(tyre):undefined,
+      tyreWear:isNum(tyre)?round1(100-tyre):undefined,
+      compound:get(s,['setTyres','tyre','compound']),
+      lap:get(s,['lapTime','bestLap']),
+    };
+  });
+  const cols=[
+    ['#','n'],['Vueltas','laps'],['Comb. inicial','fuelStart'],['Comb. final','fuelEnd'],
+    ['Comb. usado','fuelUsed'],['Estado neum.','tyre'],['Desgaste neum.','tyreWear'],
+    ['Compuesto','compound'],['Vuelta','lap'],
+  ].filter(([,k])=>rows.some(r=>r[k]!==undefined));
+  if(cols.length<=1)return null;
+  const wrap=node('div','table-wrap');
+  addText(wrap,'h4','player-subhead','Stints: combustible y neumáticos');
+  addText(wrap,'p','player-hint','El combustible usado y el desgaste se calculan de tus datos (inicial − final).');
+  const table=node('table','data-table');
+  const thead=node('thead'),hr=node('tr');
+  for(const [label] of cols)addText(hr,'th','',label);
+  thead.appendChild(hr);table.appendChild(thead);
+  const tb=node('tbody');
+  for(const r of rows.slice(0,24)){
+    const tr=node('tr');
+    for(const [,k] of cols){
+      let v=r[k];
+      if(v!==undefined)v=(k==='lap'&&isNum(num(v)))?formatTime(v):printable(v);
+      addText(tr,'td','',v===undefined?'—':String(v));
+    }
+    tb.appendChild(tr);
+  }
+  table.appendChild(tb);wrap.appendChild(table);
+  return wrap;
 }
