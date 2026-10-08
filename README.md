@@ -1,25 +1,71 @@
-# GPRO Visualizer
+# 🏎️ GPRO Race Engineer v6
 
-Extensión para Chrome que visualiza datos de **Grand Prix Racing Online**. Proyecto privado y en desarrollo.
+Extensión de Chrome (Manifest V3): tu ingeniero de carrera para GPRO en un
+panel lateral. Descarga los datos de tu equipo desde la API oficial y los
+muestra de forma que se entienden sin ser desarrollador.
 
-## Estado de esta publicación
+Sucesora del exportador en Python `GPRO_Exportar_Mac_v7.py` (volcaba a Excel).
 
-**INCOMPLETA — NO INSTALAR DESDE ESTE REPOSITORIO TODAVÍA.**
+## ✨ Qué hace
 
-He podido publicar el manifiesto, los ajustes, la API, la Vista jugador/técnica, los estilos y una dependencia para exportar Excel, pero el controlador `sidepanel.js` todavía no contiene la implementación completa y faltan pruebas. No se ha publicado la versión v5 íntegra.
+- Descarga las 33 secciones de la API (coche, piloto, práctica Q1, quali Q2,
+  análisis de carrera, testing, meteo, economía, rivales, oficina…).
+- **Vista jugador (predeterminada)**:
+  - 📊 **Resumen con tarjetas** arriba del todo: dinero, coche (P/M/A),
+    próxima carrera y piloto, de un vistazo.
+  - 📰 **Titulares por sección**: cada bloque muestra su resumen en una línea
+    sin necesidad de desplegarlo.
+  - 🏎️ **Coche**: piezas ordenadas por desgaste (la peor primero) con barras
+    de color y aviso de la pieza más desgastada.
+  - 🌦️ **Meteo** como tabla por intervalos (Q1…Q4) en vez del objeto en bruto.
+  - ⛽ **Stints** como tabla con combustible usado y desgaste de neumáticos
+    **calculados de tus datos** (inicial − final), sin inventar nada.
+  - ⏱️ Tiempos de vuelta en formato `m:ss.mmm` en vez de segundos sueltos.
+- **Vista técnica**: JSON completo de cada respuesta, con ruta, nº de campos
+  y botón para copiar el JSON. Las dos vistas usan las mismas respuestas.
+- Indica las peticiones restantes (`apiRequestsRemaining`) y se detiene sola
+  ante un 401/403/429 o si quedan 2 o menos.
+- Exporta al formato elegido en Ajustes: JSON o Excel (.xlsx con hojas
+  `Información`, `Estado`, una por sección y `Datos estrategia`).
 
-El paquete v5 original sigue estando disponible en la conversación de ChatGPT y es la referencia para completar la carga.
+## 🚀 Instalación / actualización
 
-## Funcionalidades previstas
+1. Descomprime el ZIP.
+2. En `chrome://extensions`, activa el **modo desarrollador** y pulsa
+   **"Cargar descomprimida"** seleccionando la carpeta `gpro-race-engineer`.
+   (Si vienes de otra versión, elimina la anterior primero.)
+3. En **Ajustes**: elige vista (jugador/técnica), pega tu token, el formato
+   de exportación y los parámetros históricos si los necesitas.
+4. Pulsa **"Actualizar datos"**.
 
-- Vista jugador con datos comprensibles y barras de desgaste.
-- Vista técnica con JSON completo.
-- Bloques por secciones GPRO.
-- Exportación Excel y JSON.
-- Acceso a datos de solo lectura.
+## 🔒 Privacidad
 
-## Privacidad
+El token se guarda solo en `chrome.storage.local` de tu navegador y viaja
+únicamente en la cabecera `Authorization: Bearer` hacia la API configurada.
+Nunca va en el código ni sale de tu máquina. La extensión es de solo
+lectura: no compra, no cambia setups, no escribe en tu cuenta.
 
-No publiques tokens, contraseñas, cookies ni Excel privados. El token de GPRO se configura únicamente en el navegador.
+## 🗺️ Roadmap
 
-Proyecto no oficial; no afiliado a GPRO.
+- [x] Réplica del exportador v7 en el navegador
+- [x] Vista jugador / vista técnica con tests
+- [ ] **Motor de estrategia**: recomendar paradas, compuesto y setup a partir
+      de tus stints y la práctica (los cálculos descriptivos ya están)
+- [ ] Comparativa automática con rivales del grupo
+
+## 🛠️ Estructura
+
+| Archivo | Qué es |
+| ------- | ------ |
+| `manifest.json` | Manifiesto MV3: permisos, panel lateral, ajustes |
+| `gpro-api.js` | Cliente API: secciones, rutas, reintentos, límites |
+| `player-view.js` | Vista jugador: tarjetas, titulares, tablas y formato |
+| `background.js` | Abre el panel lateral al pulsar el icono |
+| `sidepanel.html` / `sidepanel.js` | Panel: resumen, bloques, estado y exportación |
+| `options.html` / `options.js` | Ajustes: token, vista, formato, URL e históricos |
+| `tests/view-test.mjs` | Tests de la vista (`node tests/view-test.mjs`) |
+| `vendor/` | SheetJS en local para generar el Excel |
+
+## 📄 Licencia
+
+MIT — úsalo, mejóralo y gana carreras. 🏁
