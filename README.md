@@ -1,30 +1,25 @@
 # GPRO Visualizer
 
-Visualizador de datos de **Grand Prix Racing Online (GPRO)** para Chrome, en español.
+Extensión para Chrome que visualiza datos de **Grand Prix Racing Online**. Proyecto privado y en desarrollo.
 
-## Funciones previstas en v5
+## Estado de esta publicación
 
-- **Vista jugador**: información explicada, con bloques, tablas y barras de desgaste.
-- **Vista técnica**: respuestas completas de la API GPRO en JSON.
-- Selector del modo desde **Ajustes** (se recuerda entre sesiones).
-- Datos organizados por apartados de GPRO: administrador, coche, piloto, carrera, grupo, personal, mercado y patrocinadores.
-- Consulta de datos y exportación a **Excel / JSON**.
-- Solo lectura: la extensión no hace compras ni cambios en la cuenta.
+**INCOMPLETA — NO INSTALAR DESDE ESTE REPOSITORIO TODAVÍA.**
 
-## Instalación (cuando se incorporen los archivos)
+He podido publicar el manifiesto, los ajustes, la API, la Vista jugador/técnica, los estilos y una dependencia para exportar Excel, pero el controlador `sidepanel.js` todavía no contiene la implementación completa y faltan pruebas. No se ha publicado la versión v5 íntegra.
 
-1. Descarga los archivos de la extensión.
-2. Abre `chrome://extensions` en Chrome.
-3. Activa el **modo desarrollador**.
-4. Selecciona **Cargar descomprimida** y elige la carpeta de la extensión.
-5. En **Ajustes**, configura tu token de GPRO localmente.
+El paquete v5 original sigue estando disponible en la conversación de ChatGPT y es la referencia para completar la carga.
+
+## Funcionalidades previstas
+
+- Vista jugador con datos comprensibles y barras de desgaste.
+- Vista técnica con JSON completo.
+- Bloques por secciones GPRO.
+- Exportación Excel y JSON.
+- Acceso a datos de solo lectura.
 
 ## Privacidad
 
-No publiques tokens de la API, cookies, contraseñas ni Excel exportados con información privada. El token debe permanecer en tu navegador.
+No publiques tokens, contraseñas, cookies ni Excel privados. El token de GPRO se configura únicamente en el navegador.
 
-## Estado
-
-**Proyecto privado y en desarrollo.** El código fuente de la v5 está pendiente de incorporarse al repositorio; el README no constituye una entrega instalable.
-
-Proyecto no oficial, sin afiliación con GPRO.
+Proyecto no oficial; no afiliado a GPRO.
