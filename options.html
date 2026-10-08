@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Opciones — GPRO Race Engineer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="page">
+  <main class="card">
+    <h1>⚙️ Opciones</h1>
+    <p class="muted">
+      Tu token se guarda solo en este navegador (chrome.storage.local).
+      Se envía únicamente a GPRO para autenticar las consultas; no se incluye en los archivos exportados.
+    </p>
+
+    <div class="settings-group">
+      <h2>Cómo quieres ver los datos</h2>
+      <label for="viewMode">Modo de visualización</label>
+      <select id="viewMode">
+        <option value="player">Vista jugador (recomendada)</option>
+        <option value="technical">Vista técnica (datos de la API)</option>
+      </select>
+      <p class="mode-explanation">La vista jugador explica las cifras y muestra el desgaste de las piezas. La vista técnica permite consultar el JSON original. Ambas exportan los mismos datos completos.</p>
+    </div>
+
+    <h2 class="settings-heading">Conexión y exportación</h2>
+    <label>
+      Token de la API de GPRO
+      <input id="token" type="password" placeholder="Pega aquí tu token" autocomplete="off" />
+    </label>
+
+    <label>
+      URL base de la API
+      <input id="baseUrl" type="text" />
+    </label>
+
+    <label>
+      Formato de descarga
+      <select id="format">
+        <option value="json">JSON</option>
+        <option value="xlsx">Excel (.xlsx)</option>
+      </select>
+    </label>
+
+    <label>
+      Análisis histórico — temporada,carrera (SR)
+      <input id="sr" type="text" placeholder="Ej. 87,11 (vacío = carrera actual)" />
+    </label>
+
+    <label>
+      Temporada para historiales
+      <input id="season" type="text" placeholder="Ej. 87 (vacío = omitir)" />
+    </label>
+
+    <label>
+      Grupo para resultados históricos
+      <input id="group" type="text" placeholder="Ej. Rookie - 34 (vacío = omitir)" />
+    </label>
+
+    <label>
+      Carrera para resultados históricos
+      <input id="race" type="text" placeholder="Ej. 11 (vacío = omitir)" />
+    </label>
+
+    <button id="save">Guardar</button>
+    <p id="msg" class="muted"></p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
