@@ -30,9 +30,9 @@ Sucesora del exportador en Python `GPRO_Exportar_Mac_v7.py` (volcaba a Excel).
 
 ## 🚀 Instalación / actualización
 
-1. Descomprime el ZIP.
+1. Clona este repositorio o descomprime su ZIP.
 2. En `chrome://extensions`, activa el **modo desarrollador** y pulsa
-   **"Cargar descomprimida"** seleccionando la carpeta `gpro-race-engineer`.
+   **"Cargar descomprimida"** seleccionando la carpeta que contiene `manifest.json`.
    (Si vienes de otra versión, elimina la anterior primero.)
 3. En **Ajustes**: elige vista (jugador/técnica), pega tu token, el formato
    de exportación y los parámetros históricos si los necesitas.
@@ -42,7 +42,7 @@ Sucesora del exportador en Python `GPRO_Exportar_Mac_v7.py` (volcaba a Excel).
 
 El token se guarda solo en `chrome.storage.local` de tu navegador y viaja
 únicamente en la cabecera `Authorization: Bearer` hacia la API configurada.
-Nunca va en el código ni sale de tu máquina. La extensión es de solo
+No está incluido en el código, pero sí sale de tu máquina al autenticarse ante la API. La URL base es configurable: utiliza solamente el destino oficial de GPRO. La extensión es de solo
 lectura: no compra, no cambia setups, no escribe en tu cuenta.
 
 ## 🗺️ Roadmap
@@ -68,4 +68,10 @@ lectura: no compra, no cambia setups, no escribe en tu cuenta.
 
 ## 📄 Licencia
 
-MIT — úsalo, mejóralo y gana carreras. 🏁
+El README anterior indicaba MIT, pero no hay un archivo LICENSE en el árbol revisado. La formalización de la licencia queda pendiente de decisión de la autora.
+
+## Estado y verificación
+
+Proyecto privado en desarrollo. Auditoría del 11 de octubre de 2026: `node tests/view-test.mjs` pasó los nueve grupos de comprobaciones de la vista en Node 24. No se validaron llamadas reales a GPRO, exportación Excel, instalación en Chrome ni todas las secciones. Algunas rutas son candidatas y su disponibilidad depende de la API y de la cuenta.
+
+El token se almacena en `chrome.storage.local`, sin cifrado adicional implementado por la extensión. No compartir tokens, capturas de ajustes ni exportaciones con datos privados. La validación estricta del destino antes de enviar `Authorization` queda pendiente de revisión técnica. Las pruebas usan un DOM simulado y no reemplazan una prueba de navegador. SheetJS está incluida en `vendor/`; su versión y licencia deben documentarse antes de distribuir la extensión.
