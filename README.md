@@ -72,6 +72,6 @@ El README anterior indicaba MIT, pero no hay un archivo LICENSE en el árbol rev
 
 ## Estado y verificación
 
-Proyecto privado en desarrollo. Auditoría del 11 de octubre de 2026: `node tests/view-test.mjs` pasó los nueve grupos de comprobaciones de la vista en Node 24. No se validaron llamadas reales a GPRO, exportación Excel, instalación en Chrome ni todas las secciones. Algunas rutas son candidatas y su disponibilidad depende de la API y de la cuenta.
+Proyecto privado en desarrollo. Auditoría del 11 de octubre de 2026: `node tests/view-test.mjs` pasó los nueve grupos de comprobaciones de la vista en Node 24. La autora confirma que la extensión funciona con la API de GPRO. La auditoría no repitió esas llamadas reales ni validó exportación Excel, instalación en Chrome o todas las secciones. Algunas rutas son candidatas y su disponibilidad depende de la API y de la cuenta.
 
 El token se almacena en `chrome.storage.local`, sin cifrado adicional implementado por la extensión. No compartir tokens, capturas de ajustes ni exportaciones con datos privados. La validación estricta del destino antes de enviar `Authorization` queda pendiente de revisión técnica. Las pruebas usan un DOM simulado y no reemplazan una prueba de navegador. SheetJS está incluida en `vendor/`; su versión y licencia deben documentarse antes de distribuir la extensión.
