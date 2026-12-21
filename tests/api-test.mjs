@@ -83,6 +83,8 @@ test("los números son números y el HTML queda limpio", () => {
   assert.equal(cellValue("007"), "007");
   assert.equal(cellValue("1:59.502"), "1:59.502");
   assert.equal(cellValue("Mexico&rsquo;s<br>GP"), "Mexico’s\nGP");
+  assert.equal(cellValue("G&ouml;tz Lo&iuml;c &Aacute;lvaro Lagard&egrave;re Stra&szlig;e &Oslash;st"), "Götz Loïc Álvaro Lagardère Straße Øst");
+  assert.equal(cellValue("AT&AT &nada; &constructor;"), "AT&AT &nada; &constructor;");
   assert.equal(cellValue("a < b"), "a < b");
   assert.equal(cellValue("&#999999999;"), "&#999999999;");
 });

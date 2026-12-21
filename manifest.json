@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "GPRO Race Engineer",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Descarga tus datos de GPRO a Excel o JSON con la API oficial y consúltalos en un panel lateral.",
   "minimum_chrome_version": "114",
   "icons": {

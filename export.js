@@ -29,7 +29,7 @@ const LABELS = {
   sponsors: "Lista", carSpots: "Contratos", ongNegs: "Negociaciones", comms: "Mensajes", prevWork: "Equipos previos",
   availTrainings: "Formación", stintsDone: "Tandas", lapsDone: "Vueltas", friends: "Amigos", teammates: "Compañeros",
   replayData: "Vueltas", weather: "Clima", playerData: "Tu coche", blockingData: "Bloqueos", trackSections: "Tramos",
-  participants: "Participantes", options: "Opciones", results: "Resultados", driComments: "Comentarios",
+  participants: "Participantes", hours: "Horas", options: "Opciones", results: "Resultados", driComments: "Comentarios",
   dataGraph: "Gráfico", dataGraphPts: "Gráfico puntos",
 };
 const label = (key) => LABELS[key] || key;
