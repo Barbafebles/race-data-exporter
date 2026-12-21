@@ -1,8 +1,18 @@
-# GPRO Race Engineer
+# Race Data Exporter
 
-Extensión para Chrome y Brave que descarga tus datos de [GPRO](https://www.gpro.net) con la API oficial y los guarda en Excel o JSON, en la carpeta que elijas. También los muestra en un panel lateral.
+Extensión para Chrome y Brave que descarga tus datos de [GPRO](https://www.gpro.net) (Grand Prix Racing Online), un juego de gestión de equipos de carreras, y los guarda en Excel o JSON.
 
-Es una extensión no oficial y de solo lectura: no cambia nada en tu cuenta.
+La hice para mi uso personal: en la web del juego los datos están repartidos en muchas páginas, y así los tengo juntos para analizarlos y preparar cada carrera.
+
+Es un proyecto no oficial, sin relación con GPRO, y de solo lectura: no cambia nada en tu cuenta.
+
+## Cómo funciona
+
+1. Pegas tu propio token de la API de GPRO en los ajustes. El repositorio no incluye ninguno.
+2. Eliges qué secciones quieres y, si hace falta, la temporada, la carrera o el grupo.
+3. La extensión consulta la API oficial, ordena las respuestas en tablas y te pregunta dónde guardar el archivo.
+
+También muestra un resumen de los datos en un panel lateral.
 
 ## Qué puedes descargar
 
@@ -54,3 +64,7 @@ node --test tests/*-test.mjs
 | `read-file.js`, `text.js` | Leen los archivos del mercado y limpian el texto |
 | `sidepanel.*`, `player-view.js` | Panel y vista de los datos |
 | `options.*` | Ajustes |
+
+## Licencia
+
+[MIT](./LICENSE)

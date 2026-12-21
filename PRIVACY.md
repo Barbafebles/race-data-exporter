@@ -1,8 +1,8 @@
-# Política de privacidad de GPRO Race Engineer
+# Política de privacidad de Race Data Exporter
 
 Última actualización: 21 de diciembre de 2026
 
-GPRO Race Engineer es una extensión no oficial que descarga tus datos de GPRO y los guarda en tu ordenador.
+Race Data Exporter es una extensión no oficial que descarga tus datos de GPRO y los guarda en tu ordenador.
 
 ## Qué datos usa
 
