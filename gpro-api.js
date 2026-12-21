@@ -1,6 +1,8 @@
 // Cliente de solo lectura de la API oficial de GPRO.
 // El token solo se envía a https://www.gpro.net, en la cabecera Authorization.
 import { SECTIONS, DEFAULT_SELECTED, LANGS } from "./api-catalog.js";
+import { readJson } from "./read-file.js";
+import { cleanText } from "./text.js";
 
 export const ORIGIN = "https://www.gpro.net";
 export const MAX_PAGES = 50;
@@ -72,15 +74,17 @@ async function request(url, token) {
   const headers = { Accept: "application/json" };
   if (token) headers.Authorization = "Bearer " + token;
   const res = await fetch(url, { headers, credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(30000) });
+  const buffer = await res.arrayBuffer();
   let data;
+  let problem = "";
   try {
-    data = await res.json();
+    data = await readJson(buffer);
   } catch (e) {
-    if (e.name === "TimeoutError") throw e;
+    problem = `${e.message} (${res.headers.get("content-type") || "sin tipo"}, ${buffer.byteLength} bytes)`;
   }
   const left = data?.apiRequestsRemaining;
   const remaining = left === undefined || left === null || left === "" ? NaN : Number(left);
-  return { status: res.status, data, remaining: Number.isFinite(remaining) ? remaining : null };
+  return { status: res.status, data, problem, remaining: Number.isFinite(remaining) ? remaining : null };
 }
 
 export function apiUrl(route, params, lang) {
@@ -89,13 +93,11 @@ export function apiUrl(route, params, lang) {
   return url.toString();
 }
 
-export const stripHtml = (v) => String(v).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-
 // Mensaje de la propia API, p. ej. en secciones solo para Supporters.
 export function apiMessage(data) {
   if (!data || typeof data !== "object") return "";
   for (const key of ["errorMsg", "error", "errorMessage", "message"]) {
-    if (typeof data[key] === "string" && data[key].trim()) return stripHtml(data[key]).slice(0, 240);
+    if (typeof data[key] === "string" && data[key].trim()) return cleanText(data[key]).replace(/\s+/g, " ").replace(/^• /, "").slice(0, 240);
   }
   return "";
 }
@@ -134,12 +136,14 @@ export async function fetchSection(section, settings) {
       const status = [401, 403, 429].includes(r.status) ? "ACCESO " + r.status : "NO DISPONIBLE";
       return { ...base, status, note: apiMessage(r.data) || `GPRO respondió ${r.status}`, apiRemaining: r.remaining };
     }
-    if (r.data === undefined) return { ...base, status: "NO DISPONIBLE", note: "La respuesta no es JSON", apiRemaining: null };
+    if (r.data === undefined) return { ...base, status: "NO DISPONIBLE", note: "La respuesta no se pudo leer: " + r.problem, apiRemaining: null };
     let data = cleanData(r.data);
     let remaining = r.remaining;
 
-    if (section.pages && Array.isArray(data[section.pages.list])) {
-      const { param, total, list } = section.pages;
+    // QStandings llama a su lista managersQ1, managersQ2 o managersSG.
+    const list = section.pages && Object.keys(data).find((k) => k.startsWith(section.pages.list) && Array.isArray(data[k]));
+    if (list) {
+      const { param, total } = section.pages;
       const available = Number(data[total]) || 1;
       const last = Math.min(available, pagesFor(section, settings));
       let done = 1;
@@ -157,7 +161,8 @@ export async function fetchSection(section, settings) {
       if (done < available) note = `Páginas ${done} de ${available}`;
     }
     const message = apiMessage(data);
-    if (!hasContent(data)) return { ...base, status: "SIN DATOS", note: message || "Respuesta vacía", data, apiRemaining: remaining };
+    const locked = section.supporter && message && !Object.values(data).some((v) => Array.isArray(v) && v.length);
+    if (locked || !hasContent(data)) return { ...base, status: "SIN DATOS", note: message || "Respuesta vacía", data, apiRemaining: remaining };
     return { ...base, status: "OK", note: [note, message].filter(Boolean).join(" · "), data, params, fields: countFields(data), apiRemaining: remaining };
   } catch (e) {
     return { ...base, status: "NO DISPONIBLE", note: e.name === "TimeoutError" ? "Tiempo agotado" : "Error de red", apiRemaining: null };

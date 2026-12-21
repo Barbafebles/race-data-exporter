@@ -1,6 +1,7 @@
 // Presentación de solo lectura: traducción de campos API a información para jugadores.
 // No modifica respuestas originales ni infiere riesgo real de avería.
 import { flatten } from './gpro-api.js';
+import { cleanText } from './text.js';
 
 const ELEMENTS = [
   ['Chasis','Chassis'], ['Motor','Engine'], ['Alerón delantero','FWing'],
@@ -72,7 +73,7 @@ function printable(v){
   if(v===true || v==='true')return 'Sí';
   if(v===false || v==='false')return 'No';
   if(typeof v==='number')return formatNumber(v);
-  return String(v ?? '—');
+  return cleanText(v ?? '—');
 }
 // Ayudas para la vista jugador v6.
 const isNum=v=>typeof v==='number'&&Number.isFinite(v);
@@ -253,7 +254,7 @@ export function headlineFor(section,data){
     case 'Piloto':{
       const n=findVal(data,['name','driName','driverName']);
       const o=findVal(data,['overall']);
-      return [n!==undefined?String(n):'',o!==undefined?`valoración ${o}`:''].filter(Boolean).join(' · ');
+      return [n!==undefined?cleanText(n):'',o!==undefined?`valoración ${o}`:''].filter(Boolean).join(' · ');
     }
     case 'Circuito siguiente':case 'Calendario':{
       const t=findVal(data,['trackName','track','circuit']);
@@ -294,7 +295,7 @@ export function renderDashboard(byName){
   if(driver&&typeof driver==='object'){
     const n=findVal(driver,['name','driName','driverName']);
     const o=findVal(driver,['overall']);
-    if(n!==undefined)cards.push({icon:'🧑‍✈️',title:'Piloto',value:String(n),hint:o!==undefined?`Valoración: ${o}`:''});
+    if(n!==undefined)cards.push({icon:'🧑‍✈️',title:'Piloto',value:cleanText(n),hint:o!==undefined?`Valoración: ${o}`:''});
   }
   if(cards.length<2)return null;
   const wrap=node('div','dashboard');

@@ -1,3 +1,5 @@
+import { zip } from "../xlsx-writer.js";
+
 // Respuestas inventadas con la forma de la documentación de GPRO. No contienen datos reales.
 const face = "<svg>" + "x".repeat(40000) + "</svg>";
 const DATA = {
@@ -8,8 +10,10 @@ const DATA = {
   Testing: { stintsDone: [{ setFuel: 120, fuelLeft: 75, tyreCond: 80, laps: 12 }], weather: "Cloudy" },
   RaceAnalysis: { selSeasonNb: "99", total: -250000, laps: [{ lap: 1, time: "1:59.502", weather: { temp: "28", hum: "40" } }, { lap: 2, time: "1:58.100", events: ["a", "b"] }], pits: [], transactions: [{ desc: "=SUM(A1)", amount: "-1200" }], racesToSelect: [{ id: 1 }] },
   TrackProfile: { trackName: "Mexico City", laps: 69, lapDistance: "4.42", trackDesc: "Mexico&rsquo;s circuit \r<br>\r<br>1992" },
-  CCPHistory: { loadingDataState: 1, errorMsg: "Only for supporters", apiRequestsRemaining: 50 },
-  QStandings: { totPages: 3, managers: [{ name: "M", pos: "1" }], groups: ["Elite"] },
+  CCPHistory: { loadingDataState: 1, minSeason: 1, maxSeason: 3, errorMsg: "Funci&#243;n solo para <b>supporters</b>", data: [], apiRequestsRemaining: 50 },
+  Standings: { group: "Rookie - 1", managers: [{ name: "Ana", pos: "1", manBgColor: "#070", results: [{ pos: "1", pts: "10" }, { pos: "2", pts: "8" }] }], dataGraph: { chart: { height: 7 }, series: [{ name: "Ana", color: "#f00", data: [1, 2] }] } },
+  RaceReplay: { racesToSelect: [], replayData: [{ lapNb: 0, managers: [{ 11: ["O&#287;uz", 0, 0, 0, 0, 0, 9, 0, 0, 0, 1, "tr"] }] }, { lapNb: 1, managers: [{ 22: ["Eva", 76309, 0, 0, 0, 0, 7, 0, 0, 0, 1] }, { 11: ["O&#287;uz", 76542, 0, 0, 0, 0, 9, 0, 0, 0, 2] }] }], events: [{ 0: [{ idm1: 0, commentTxt: "&#161;Salida!" }] }, { 1: [] }], weather: [{ 0: [8, 2] }, { 1: [8, 3] }], playerData: [{ 0: { t: 100, f: 36 } }], teammates: [{ 0: [] }] },
+  QStandings: { totPages: 3, managersSG: [{ name: "M", pos: "1" }], groups: ["Elite"] },
   GetMarketFile: { drivers: [{ ID: 1, NAME: "Uno", OA: "80" }, { ID: 2, NAME: "Dos", OA: "79" }] },
 };
 
@@ -23,7 +27,7 @@ export function mockFetch({ override = {}, quota = 99 } = {}) {
     const market = route === "GetMarketFile";
     if (!market) quota--;
     const body = { ...(DATA[route] || { loadingDataState: 1, managers: [{ name: route, pts: "10" }] }), ...(market ? {} : { apiRequestsRemaining: quota }) };
-    return new Response(JSON.stringify(body), { status: 200 });
+    return new Response(market ? await zip([["market.json", JSON.stringify(body)]]) : JSON.stringify(body), { status: 200 });
   };
   return { fetch, calls };
 }

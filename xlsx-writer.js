@@ -18,7 +18,7 @@ async function deflate(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-async function zip(files) {
+export async function zip(files) {
   const parts = [];
   const central = [];
   let offset = 0;

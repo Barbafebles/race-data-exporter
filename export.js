@@ -1,66 +1,119 @@
 // Convierte los resultados en un Excel con tablas o en JSON, y los guarda.
+import { cleanText } from "./text.js";
 import { buildXlsx, sheetName } from "./xlsx-writer.js";
 
-const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—", eacute: "é", hellip: "…" };
 // Números de verdad para poder sumar y filtrar; el HTML de GPRO, como texto limpio.
 export function cellValue(v) {
   if (v === null || v === undefined) return "";
   if (typeof v !== "string") return v;
   const t = v.trim();
-  if (/^-?(0|[1-9]\d{0,14})(\.\d{1,10})?$/.test(t)) return Number(t);
-  return t.replace(/<br\s*\/?>/gi, "\n").replace(/<\/?[a-z][^>]*>/gi, "")
-    .replace(/&(#\d+|#x[\da-f]+|\w+);/gi, (m, e) => {
-      if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? m;
-      const code = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : Number(e.slice(1));
-      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
-    }).trim();
+  return /^[+-]?(0|[1-9]\d{0,14})(\.\d{1,10})?$/.test(t) ? Number(t) : cleanText(t);
 }
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const isNested = (v) => Array.isArray(v) && v.some((x) => x !== null && typeof x === "object");
 
-// Un registro -> una fila. Los objetos se abren en columnas y las listas quedan en una celda.
-function toRow(record) {
-  if (Array.isArray(record)) return Object.fromEntries(record.map((v, i) => [String(i + 1), typeof v === "object" && v !== null ? JSON.stringify(v) : cellValue(v)]));
-  if (!isObject(record)) return { Valor: cellValue(record) };
-  const row = {};
-  const walk = (obj, prefix) => {
-    for (const [k, v] of Object.entries(obj)) {
-      const key = prefix ? `${prefix}.${k}` : k;
-      if (isObject(v)) walk(v, key);
-      else if (Array.isArray(v)) row[key] = v.some((x) => x !== null && typeof x === "object") ? JSON.stringify(v) : v.map(cellValue).join(", ");
-      else row[key] = cellValue(v);
+// Estos campos solo sirven para dibujar la web. El JSON los conserva todos.
+const LOOKS = /^(\w*[cC]olor|manArrow|separator|picPath|logo|livery\w*|detailedLivery|topLayer|disabled|selected)$/;
+const INTERNAL = /^(loadingDataState|loadingData|segmentSelected|ignoreRefCheck|apiRequestsRemaining|debug\d*|show\w+|\w+Invalid|\w+Color)$/;
+const SELECTORS = /^(groups|racesToSelect|lapsSelect|sections|seasons|Ranges|\w+Ranges)$/;
+const RACE_SELECTORS = /^(races|nations|teams)$/;
+// Columnas que identifican a qué fila pertenece una lista interior.
+const KEYS = ["Vuelta", "lapNb", "idx", "name", "IDM"];
+
+const LABELS = {
+  managers: "Mánagers", managersSG: "Parrilla", managersQ1: "Q1", managersQ2: "Q2", q1Data: "Q1", q2Data: "Q2", sgData: "Parrilla",
+  laps: "Vueltas", pits: "Paradas", practiceLaps: "Práctica", setupsUsed: "Reglajes", transactions: "Movimientos", problems: "Problemas",
+  events: "Eventos", nextSeasonEvents: "Próxima", history: "Historial", tracks: "Lista", suppliers: "Proveedores", data: "Datos",
+  drivers: "Pilotos", tds: "Directores", scatterData: "Resumen", driverTransfers: "Pilotos", tdTransfers: "Directores",
+  sponsors: "Lista", carSpots: "Contratos", ongNegs: "Negociaciones", comms: "Mensajes", prevWork: "Equipos previos",
+  availTrainings: "Formación", stintsDone: "Tandas", lapsDone: "Vueltas", friends: "Amigos", teammates: "Compañeros",
+  replayData: "Vueltas", weather: "Clima", playerData: "Tu coche", blockingData: "Bloqueos", trackSections: "Tramos",
+  participants: "Participantes", options: "Opciones", results: "Resultados", driComments: "Comentarios",
+  dataGraph: "Gráfico", dataGraphPts: "Gráfico puntos",
+};
+const label = (key) => LABELS[key] || key;
+
+// Convierte registros en una o varias tablas: las listas interiores van aparte, con la clave de su fila.
+function toTables(key, records) {
+  const rows = [];
+  const inner = new Map();
+  for (const record of records) {
+    const row = {};
+    const lists = [];
+    const walk = (obj, prefix) => {
+      for (const [k, v] of Object.entries(obj)) {
+        const name = prefix ? `${prefix}.${k}` : k;
+        if (!prefix && LOOKS.test(k)) continue;
+        if (isObject(v)) walk(v, name);
+        else if (isNested(v)) lists.push([name, v]);
+        else row[name] = Array.isArray(v) ? v.map(cellValue).join(", ") : cellValue(v);
+      }
+    };
+    if (isObject(record)) walk(record, "");
+    else if (Array.isArray(record)) record.forEach((v, i) => { row[i + 1] = isObject(v) || Array.isArray(v) ? JSON.stringify(v) : cellValue(v); });
+    else row.Valor = cellValue(record);
+    rows.push(row);
+    const parent = Object.fromEntries(KEYS.filter((k) => row[k] !== undefined).slice(0, 2).map((k) => [k, row[k]]));
+    for (const [name, list] of lists) {
+      if (!inner.has(name)) inner.set(name, []);
+      list.forEach((item, i) => inner.get(name).push({ ...parent, "Nº": i + 1, ...(isObject(item) ? item : { Valor: Array.isArray(item) ? item.join(", ") : item }) }));
     }
-  };
-  walk(record, "");
-  return row;
+  }
+  const filled = rows.filter((r) => Object.keys(r).length);
+  const columns = [...new Set(filled.flatMap(Object.keys))];
+  const main = columns.length ? [{ suffix: label(key), rows: [columns, ...filled.map((r) => columns.map((c) => r[c] ?? ""))] }] : [];
+  return [...main, ...[...inner].flatMap(([name, list]) => toTables(name, list).map((t, i) => (i ? t : { ...t, suffix: LABELS[name] || `${label(key)} ${name}` })))];
 }
 
-function table(list) {
-  const rows = list.map(toRow);
-  const columns = [...new Set(rows.flatMap((r) => Object.keys(r)))];
-  return [columns, ...rows.map((r) => columns.map((c) => r[c] ?? ""))];
+// La repetición guarda cada vuelta como { "12": … }: se convierte en filas con la columna Vuelta.
+function unrollLaps(list) {
+  if (!list.length || !list.every((r) => isObject(r) && Object.keys(r).length === 1 && /^\d+$/.test(Object.keys(r)[0]))) return list;
+  return list.flatMap((r) => {
+    const [[lap, value]] = Object.entries(r);
+    const Vuelta = Number(lap);
+    if (isObject(value)) return [{ Vuelta, ...value }];
+    if (isNested(value)) return value.map((v) => ({ Vuelta, ...(Array.isArray(v) ? numbered(v) : v) }));
+    if (Array.isArray(value)) return value.length ? [{ Vuelta, ...numbered(value) }] : [];
+    return [{ Vuelta, Valor: value }];
+  });
 }
+const numbered = (list, name = "Dato") => Object.fromEntries(list.map((v, i) => [`${name} ${i + 1}`.trim(), v]));
 
-// Listas de los desplegables de la web: no son datos de la sección.
-const SELECTORS = /^(groups|racesToSelect|lapsSelect|Ranges|\w+Ranges)$/;
-const RACE_SELECTORS = /^(seasons|races|nations|teams)$/;
+// replayData: cada vuelta trae una lista { IDM: [nombre, tiempo, …, posición, …] }.
+// GPRO no documenta esos campos: solo se nombran los que se reconocen y el resto queda como «Dato n».
+function replayRows(list) {
+  return list.flatMap((lap) => (Array.isArray(lap?.managers) ? lap.managers : []).flatMap((m) =>
+    Object.entries(m || {}).filter(([, v]) => Array.isArray(v)).map(([IDM, v]) => {
+      const { "Dato 1": Nombre, "Dato 2": time, "Dato 11": pos, ...rest } = numbered(v);
+      return { Vuelta: lap.lapNb, "Posición": pos, IDM, Nombre, "Tiempo acumulado (ms)": time, ...rest };
+    })));
+}
 
 // Divide una sección en datos sueltos (Campo / Valor) y una tabla por cada lista.
 export function sectionTables(data) {
-  if (Array.isArray(data)) return data.length ? [{ suffix: "", rows: table(data) }] : [];
+  if (Array.isArray(data)) return data.length ? toTables("", data).map((t, i) => (i ? t : { ...t, suffix: "" })) : [];
   const scalars = [["Campo", "Valor"]];
   const tables = [];
+  const options = [];
   const skip = (k) => SELECTORS.test(k) || ("racesToSelect" in data && RACE_SELECTORS.test(k));
   const walk = (obj, prefix) => {
     for (const [k, v] of Object.entries(obj)) {
       const key = prefix ? `${prefix}.${k}` : k;
-      if (Array.isArray(v)) {
-        if (v.length && !skip(k)) tables.push({ suffix: key, rows: table(v) });
+      if (INTERNAL.test(k)) continue;
+      if (/^dataGraph/.test(key)) {
+        // De los gráficos interesan los valores, no su configuración.
+        if (Array.isArray(v?.series)) tables.push(...toTables(k, v.series.filter(isObject).map((s) => ({ name: s.name, ...(Array.isArray(s.data) && !isNested(s.data) ? numbered(s.data, "") : { data: s.data }) }))));
+      } else if (Array.isArray(v)) {
+        if (!v.length || skip(k)) continue;
+        if (/Options$/.test(k)) options.push(...v.map((o) => ({ Elemento: k.replace(/Options$/, ""), ...(isObject(o) ? o : { Valor: o }) })));
+        else tables.push(...toTables(k, k === "replayData" ? replayRows(v) : unrollLaps(v)));
       } else if (isObject(v)) walk(v, key);
       else scalars.push([key, cellValue(v)]);
     }
   };
   walk(data, "");
+  if (options.length) tables.push(...toTables("options", options));
   return [...(scalars.length > 1 ? [{ suffix: "", rows: scalars }] : []), ...tables];
 }
 
@@ -72,7 +125,7 @@ export function buildSheets(results, { version = "", date = new Date() } = {}) {
     const parts = r.status === "OK" ? sectionTables(r.data) : [];
     if (!parts.length) index.rows.push([r.name, r.status, "", "", r.note || ""]);
     for (const part of parts) {
-      const name = sheetName(part.suffix ? `${r.name.slice(0, 18).trim()} - ${part.suffix}` : r.name, used);
+      const name = sheetName(part.suffix ? `${r.name.slice(0, Math.max(10, 28 - part.suffix.length)).trim()} - ${part.suffix}` : r.name, used);
       sheets.push({ name, rows: part.rows });
       index.rows.push([r.name, r.status, name, part.rows.length - 1, r.note || ""]);
       index.links.push({ ref: "C" + index.rows.length, sheet: name });

@@ -21,6 +21,8 @@ Puedes filtrar por temporada, carrera y grupo. Cada sección tiene además sus p
 - La hoja **Índice** resume cada sección y enlaza con sus hojas.
 - Los datos sueltos van en una hoja de campo y valor, y cada lista (vueltas, paradas, pilotos…) en su propia tabla con filtros.
 - Los números se guardan como números, para poder sumar y ordenar.
+- La repetición sale con una fila por vuelta y mánager. GPRO no documenta todos sus campos: los que no se reconocen aparecen como «Dato n».
+- Se omiten colores e imágenes, que solo sirven para dibujar la web. El JSON los conserva.
 
 ## Instalación
 
@@ -49,5 +51,6 @@ node --test tests/*-test.mjs
 | `gpro-api.js` | Peticiones, páginas y límites |
 | `export.js` | Convierte las respuestas en tablas y guarda el archivo |
 | `xlsx-writer.js` | Genera el `.xlsx` |
+| `read-file.js`, `text.js` | Leen los archivos del mercado y limpian el texto |
 | `sidepanel.*`, `player-view.js` | Panel y vista de los datos |
 | `options.*` | Ajustes |

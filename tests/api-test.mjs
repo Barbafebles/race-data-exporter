@@ -4,6 +4,7 @@ import { SECTIONS } from "../api-catalog.js";
 import { DEFAULT_SETTINGS, buildParams, estimateRequests, fetchAll, pause } from "../gpro-api.js";
 import { buildJson, buildSheets, cellValue, fileName, sectionTables } from "../export.js";
 import { buildXlsx, columnName, sheetName } from "../xlsx-writer.js";
+import { readJson } from "../read-file.js";
 import { mockFetch } from "./mock-api.mjs";
 
 pause.ms = 0;
@@ -39,7 +40,7 @@ test("la estimación coincide con las peticiones reales y el token solo va a la 
   assert.ok(calls.every((c) => c.url.startsWith("https://www.gpro.net/")));
   assert.ok(calls.filter((c) => c.route === "GetMarketFile").every((c) => !c.auth));
   const grid = results.find((r) => r.name === "Parrilla y clasificación");
-  assert.equal(grid.data.managers.length, 2);
+  assert.equal(grid.data.managersSG.length, 2);
   assert.equal(grid.note, "Páginas 2 de 3");
 });
 
@@ -50,7 +51,7 @@ test("un aviso no descarta datos y una sección solo para Supporters queda expli
   assert.equal(driver.note, "This driver has already signed a contract with you.");
   assert.ok(!("faceSVG" in driver.data));
   const ccp = results.find((r) => r.name === "Historial CCP");
-  assert.deepEqual([ccp.status, ccp.note], ["SIN DATOS", "Only for supporters"]);
+  assert.deepEqual([ccp.status, ccp.note], ["SIN DATOS", "Función solo para supporters"]);
   assert.ok(!JSON.stringify(results).includes("privado@example.com"));
 });
 
@@ -89,7 +90,7 @@ test("los números son números y el HTML queda limpio", () => {
 test("cada lista se convierte en una tabla", () => {
   const t = sectionTables({ total: "5", laps: [{ lap: 1, w: { temp: "28" } }, { lap: 2, ev: ["a", "b"] }], groups: ["x"], pits: [] });
   assert.deepEqual(t[0].rows, [["Campo", "Valor"], ["total", 5]]);
-  assert.deepEqual(t[1], { suffix: "laps", rows: [["lap", "w.temp", "ev"], [1, 28, ""], [2, "", "a, b"]] });
+  assert.deepEqual(t[1], { suffix: "Vueltas", rows: [["lap", "w.temp", "ev"], [1, 28, ""], [2, "", "a, b"]] });
   assert.equal(t.length, 2);
   assert.equal(sectionTables({ teams: [{ id: 1 }] }).length, 1, "teams es un dato fuera de los selectores de carrera");
 });
@@ -111,4 +112,35 @@ test("genera Excel y JSON, sin el token", async () => {
   const json = await buildJson(results).text();
   assert.ok(!json.includes("secreto") && JSON.parse(json).sections.Coche);
   assert.match(fileName("xlsx", new Date(2026, 0, 5, 9, 3)), /^GPRO_2026-01-05_0903\.xlsx$/);
+});
+
+test("lee el mercado en zip, gzip, UTF-8 con BOM o Windows-1252", async () => {
+  const { results } = await run({ selected: ["Mercado completo pilotos"] });
+  assert.equal(results[0].data.drivers.length, 2);
+  const gz = await new Response(new Blob(['{"a":1}']).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  assert.deepEqual(await readJson(gz), { a: 1 });
+  assert.deepEqual(await readJson(new TextEncoder().encode('\ufeff{"a":"ñ"}')), { a: "ñ" });
+  assert.deepEqual(await readJson(Uint8Array.from([0x7b, 0x22, 0x61, 0x22, 0x3a, 0x22, 0xf1, 0x22, 0x7d])), { a: "ñ" });
+  await assert.rejects(readJson(new TextEncoder().encode("<html>")), /empieza por «<html>»/);
+});
+
+test("la repetición sale por vuelta y mánager", async () => {
+  const { results } = await run({ selected: ["Repetición carrera"] });
+  const t = Object.fromEntries(sectionTables(results[0].data).map((x) => [x.suffix, x.rows]));
+  assert.deepEqual(t.Vueltas[0].slice(0, 5), ["Vuelta", "Posición", "IDM", "Nombre", "Tiempo acumulado (ms)"]);
+  assert.deepEqual(t.Vueltas[3].slice(0, 5), [1, 2, 11, "Oğuz", 76542]);
+  assert.deepEqual(t.Eventos, [["Vuelta", "idm1", "commentTxt"], [0, 0, "¡Salida!"]]);
+  assert.deepEqual(t.Clima[2], [1, 8, 3]);
+  assert.deepEqual(t["Tu coche"], [["Vuelta", "t", "f"], [0, 100, 36]]);
+  assert.ok(!t["Compañeros"]);
+});
+
+test("las listas interiores, los gráficos y las opciones quedan en tablas útiles", async () => {
+  const { results } = await run({ selected: ["Clasificación grupo", "Coche"] });
+  const by = (n) => Object.fromEntries(sectionTables(results.find((r) => r.name === n).data).map((x) => [x.suffix, x.rows]));
+  const group = by("Clasificación grupo");
+  assert.deepEqual(group["Mánagers"], [["name", "pos"], ["Ana", 1]]);
+  assert.deepEqual(group.Resultados, [["name", "Nº", "pos", "pts"], ["Ana", 1, 1, 10], ["Ana", 2, 2, 8]]);
+  assert.deepEqual(group["Gráfico"], [["1", "2", "name"], [1, 2, "Ana"]]);
+  assert.deepEqual(by("Coche").Opciones, [["Elemento", "level", "cost"], ["engine", 2, 1500000]]);
 });
