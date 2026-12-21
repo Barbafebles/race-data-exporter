@@ -1,25 +1,38 @@
 {
+  "manifest_version": 3,
+  "name": "GPRO Race Engineer",
+  "version": "0.7.0",
+  "description": "Descarga tus datos de GPRO a Excel o JSON con la API oficial y consúltalos en un panel lateral.",
+  "minimum_chrome_version": "114",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
-    "default_title": "Abrir GPRO Race Engineer"
+    "default_title": "Abrir GPRO Race Engineer",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png"
+    }
   },
   "background": {
     "service_worker": "background.js",
     "type": "module"
   },
-  "description": "Ingeniero de carrera GPRO: modo jugador y vista técnica, API y exportación de datos.",
-  "host_permissions": [
-    "https://www.gpro.net/*",
-    "https://api.gpro.net/*"
-  ],
-  "manifest_version": 3,
-  "name": "GPRO Race Engineer",
-  "options_page": "options.html",
-  "permissions": [
-    "storage",
-    "sidePanel"
-  ],
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "0.6.0"
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://www.gpro.net/*"
+  ]
 }

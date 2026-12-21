@@ -235,7 +235,7 @@ export function headlineFor(section,data){
   switch(section){
     case 'Oficina':{
       const parts=[];
-      const s=findVal(data,['season']),r=findVal(data,['race']),g=findVal(data,['group']);
+      const s=findVal(data,['season','seasonNb']),r=findVal(data,['race','raceNb']),g=findVal(data,['group']);
       if(s!==undefined)parts.push('T'+s);
       if(r!==undefined)parts.push('Carrera '+r);
       if(g!==undefined)parts.push(String(g));
@@ -273,7 +273,7 @@ export function headlineFor(section,data){
 export function renderDashboard(byName){
   const cards=[];
   const office=byName['Oficina'],car=byName['Coche'];
-  const driver=byName['Piloto']||byName['Perfil piloto privado'];
+  const driver=byName['Piloto'];
   const next=byName['Circuito siguiente']||byName['Calendario'];
   if(office&&typeof office==='object'){
     const money=findVal(office,['cash','money','balance']);

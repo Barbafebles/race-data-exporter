@@ -45,3 +45,35 @@ table.data-table th{color:var(--muted,#9aa7b4);font-size:10px;text-transform:upp
 table.data-table td:first-child{white-space:nowrap}
 .table-wrap{overflow-x:auto}
 .player-subhead{margin:10px 0 4px;font-size:13px}
+
+/* ---- Selección de datos ---- */
+[hidden]{display:none!important}
+.toolbar{flex-wrap:wrap}
+.toolbar select,.common input,.option-grid input,.option-grid select{background:#10243b;border:1px solid #526c85;color:#fff;padding:6px;font:inherit;min-width:0}
+.toolbar .format{display:flex;align-items:center;gap:5px;color:#cbd6e0}
+button{cursor:pointer}button:disabled{cursor:default}
+:focus-visible{outline:2px solid #8fd07f;outline-offset:1px}
+.picker{border:1px solid #41678e;background:#0e2034;margin:8px 0}
+.picker>summary{cursor:pointer;background:#294a70;padding:9px 10px;font-weight:bold;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;list-style:none}
+.picker>summary::-webkit-details-marker{display:none}
+.picker .count{font-size:11px;font-weight:normal;color:#d2dde7}
+.common{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;padding:10px 10px 0}
+.common label,.option-grid label{display:grid;gap:3px;color:#cbd6e0;font-size:11px}
+.picker>.player-hint{margin:6px 10px 8px}
+.pick-actions{display:flex;gap:6px;padding:0 10px 8px}
+.pick-actions button{border:1px solid #526c85;background:#29445f;color:#fff;padding:5px 12px}
+.pick-group{border:0;border-top:1px solid #35526f;margin:0;padding:8px 10px 10px;min-width:0}
+.pick-group legend{float:left;width:100%;font-weight:bold;color:#fff;margin-bottom:4px;padding:0}
+.pick-row{clear:both;padding:3px 0}
+.pick{display:flex;align-items:center;gap:8px;cursor:pointer}
+.pick input{accent-color:#63b34f;width:15px;height:15px;margin:0;flex:none}
+.pick small{border:1px solid #8a6b2f;background:#5a4722;color:#f0e2c0;font-size:10px;padding:0 5px}
+.pick-note{display:block;margin-left:23px;color:var(--muted);font-size:11px}
+.pick-options{margin:2px 0 4px 23px}
+.pick-options summary{cursor:pointer;color:#a9cdf0;font-size:11px;width:max-content}
+.option-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:8px;background:#17314f;border:1px solid #35526f;margin-top:4px}
+.option-grid label{align-content:end}
+div.block-head{cursor:default}
+.item summary{gap:8px}.item .status{flex:none}
+.card .secondary{background:#29445f;border-color:#526c85}
+@media(max-width:340px){.common{grid-template-columns:1fr 1fr}.common label:last-child{grid-column:1/-1}}

@@ -1,77 +1,53 @@
-# 🏎️ GPRO Race Engineer v6
+# GPRO Race Engineer
 
-Extensión de Chrome (Manifest V3): tu ingeniero de carrera para GPRO en un
-panel lateral. Descarga los datos de tu equipo desde la API oficial y los
-muestra de forma que se entienden sin ser desarrollador.
+Extensión para Chrome y Brave que descarga tus datos de [GPRO](https://www.gpro.net) con la API oficial y los guarda en Excel o JSON, en la carpeta que elijas. También los muestra en un panel lateral.
 
-Sucesora del exportador en Python `GPRO_Exportar_Mac_v7.py` (volcaba a Excel).
+Es una extensión no oficial y de solo lectura: no cambia nada en tu cuenta.
 
-## ✨ Qué hace
+## Qué puedes descargar
 
-- Descarga las 33 secciones de la API (coche, piloto, práctica Q1, quali Q2,
-  análisis de carrera, testing, meteo, economía, rivales, oficina…).
-- **Vista jugador (predeterminada)**:
-  - 📊 **Resumen con tarjetas** arriba del todo: dinero, coche (P/M/A),
-    próxima carrera y piloto, de un vistazo.
-  - 📰 **Titulares por sección**: cada bloque muestra su resumen en una línea
-    sin necesidad de desplegarlo.
-  - 🏎️ **Coche**: piezas ordenadas por desgaste (la peor primero) con barras
-    de color y aviso de la pieza más desgastada.
-  - 🌦️ **Meteo** como tabla por intervalos (Q1…Q4) en vez del objeto en bruto.
-  - ⛽ **Stints** como tabla con combustible usado y desgaste de neumáticos
-    **calculados de tus datos** (inicial − final), sin inventar nada.
-  - ⏱️ Tiempos de vuelta en formato `m:ss.mmm` en vez de segundos sueltos.
-- **Vista técnica**: JSON completo de cada respuesta, con ruta, nº de campos
-  y botón para copiar el JSON. Las dos vistas usan las mismas respuestas.
-- Indica las peticiones restantes (`apiRequestsRemaining`) y se detiene sola
-  ante un 401/403/429 o si quedan 2 o menos.
-- Exporta al formato elegido en Ajustes: JSON o Excel (.xlsx con hojas
-  `Información`, `Estado`, una por sección y `Datos estrategia`).
+37 secciones, que cubren las 35 rutas de la documentación de la API y los archivos completos del mercado:
 
-## 🚀 Instalación / actualización
+- **Mi equipo:** oficina, coche, piloto, director, instalaciones, economía e historiales.
+- **Preparar la carrera:** práctica, Q1, Q2, setup y testing.
+- **Resultados:** análisis, repetición y resumen de carrera, clasificación y parrilla.
+- **Temporada:** calendario, circuitos, neumáticos y estadísticas históricas.
+- **Grupo, patrocinadores y mercado** de pilotos y directores.
 
-1. Clona este repositorio o descomprime su ZIP.
-2. En `chrome://extensions`, activa el **modo desarrollador** y pulsa
-   **"Cargar descomprimida"** seleccionando la carpeta que contiene `manifest.json`.
-   (Si vienes de otra versión, elimina la anterior primero.)
-3. En **Ajustes**: elige vista (jugador/técnica), pega tu token, el formato
-   de exportación y los parámetros históricos si los necesitas.
-4. Pulsa **"Actualizar datos"**.
+Puedes filtrar por temporada, carrera y grupo. Cada sección tiene además sus propias opciones: páginas, orden, filtros del mercado o ID concretos. Algunas solo funcionan si eres Supporter.
 
-## 🔒 Privacidad
+## El Excel
 
-El token se guarda solo en `chrome.storage.local` de tu navegador y viaja
-únicamente en la cabecera `Authorization: Bearer` hacia la API configurada.
-No está incluido en el código, pero sí sale de tu máquina al autenticarse ante la API. La URL base es configurable: utiliza solamente el destino oficial de GPRO. La extensión es de solo
-lectura: no compra, no cambia setups, no escribe en tu cuenta.
+- La hoja **Índice** resume cada sección y enlaza con sus hojas.
+- Los datos sueltos van en una hoja de campo y valor, y cada lista (vueltas, paradas, pilotos…) en su propia tabla con filtros.
+- Los números se guardan como números, para poder sumar y ordenar.
 
-## 🗺️ Roadmap
+## Instalación
 
-- [x] Réplica del exportador v7 en el navegador
-- [x] Vista jugador / vista técnica con tests
-- [ ] **Motor de estrategia**: recomendar paradas, compuesto y setup a partir
-      de tus stints y la práctica (los cálculos descriptivos ya están)
-- [ ] Comparativa automática con rivales del grupo
+1. Descarga este repositorio.
+2. Abre `brave://extensions` o `chrome://extensions` y activa el **modo desarrollador**.
+3. Pulsa **Cargar descomprimida** y elige la carpeta que contiene `manifest.json`.
+4. Abre el panel, entra en **Ajustes** y pega tu token de la API de GPRO.
 
-## 🛠️ Estructura
+Elige las secciones y pulsa **Descargar**. El panel indica cuántas peticiones gastará como máximo y cuántas te quedan. Se detiene sola cuando quedan 2.
 
-| Archivo | Qué es |
-| ------- | ------ |
-| `manifest.json` | Manifiesto MV3: permisos, panel lateral, ajustes |
-| `gpro-api.js` | Cliente API: secciones, rutas, reintentos, límites |
-| `player-view.js` | Vista jugador: tarjetas, titulares, tablas y formato |
-| `background.js` | Abre el panel lateral al pulsar el icono |
-| `sidepanel.html` / `sidepanel.js` | Panel: resumen, bloques, estado y exportación |
-| `options.html` / `options.js` | Ajustes: token, vista, formato, URL e históricos |
-| `tests/view-test.mjs` | Tests de la vista (`node tests/view-test.mjs`) |
-| `vendor/` | SheetJS en local para generar el Excel |
+## Privacidad
 
-## 📄 Licencia
+El token se guarda en tu navegador y solo se envía a `www.gpro.net`. No hay servidores propios ni estadísticas de uso. Más detalles en [PRIVACY.md](./PRIVACY.md).
 
-El README anterior indicaba MIT, pero no hay un archivo LICENSE en el árbol revisado. La formalización de la licencia queda pendiente de decisión de la autora.
+## Desarrollo
 
-## Estado y verificación
+No necesita dependencias ni compilación. Con Node 20 o posterior:
 
-Proyecto privado en desarrollo. Auditoría del 11 de octubre de 2026: `node tests/view-test.mjs` pasó los nueve grupos de comprobaciones de la vista en Node 24. La autora confirma que la extensión funciona con la API de GPRO. La auditoría no repitió esas llamadas reales ni validó exportación Excel, instalación en Chrome o todas las secciones. Algunas rutas son candidatas y su disponibilidad depende de la API y de la cuenta.
+```sh
+node --test tests/*-test.mjs
+```
 
-El token se almacena en `chrome.storage.local`, sin cifrado adicional implementado por la extensión. No compartir tokens, capturas de ajustes ni exportaciones con datos privados. La validación estricta del destino antes de enviar `Authorization` queda pendiente de revisión técnica. Las pruebas usan un DOM simulado y no reemplazan una prueba de navegador. SheetJS está incluida en `vendor/`; su versión y licencia deben documentarse antes de distribuir la extensión.
+| Archivo | Función |
+| --- | --- |
+| `api-catalog.js` | Secciones, rutas y opciones de la API |
+| `gpro-api.js` | Peticiones, páginas y límites |
+| `export.js` | Convierte las respuestas en tablas y guarda el archivo |
+| `xlsx-writer.js` | Genera el `.xlsx` |
+| `sidepanel.*`, `player-view.js` | Panel y vista de los datos |
+| `options.*` | Ajustes |

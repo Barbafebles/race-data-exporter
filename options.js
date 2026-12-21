@@ -1,19 +1,28 @@
+import { LANGS } from "./api-catalog.js";
 import { getSettings, saveSettings } from "./gpro-api.js";
 
-const fields = ["token", "baseUrl", "format", "viewMode", "sr", "season", "group", "race"];
-const msg = document.getElementById("msg");
+const $ = (id) => document.getElementById(id);
+for (const [value, name] of LANGS) $("lang").add(new Option(name, value));
 
-async function load() {
-  const s = await getSettings();
-  for (const f of fields) document.getElementById(f).value = s[f] || "";
-}
+const settings = await getSettings();
+$("token").value = settings.token;
+$("lang").value = settings.lang;
+$("viewMode").value = settings.viewMode;
+$("askFolder").value = settings.askFolder ? "yes" : "no";
 
-document.getElementById("save").addEventListener("click", async () => {
-  const s = {};
-  for (const f of fields) s[f] = document.getElementById(f).value.trim();
-  await saveSettings(s);
-  msg.textContent = "✅ Guardado.";
-  setTimeout(() => (msg.textContent = ""), 2500);
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  await saveSettings({
+    token: $("token").value.trim().replace(/^Bearer\s+/i, ""),
+    lang: $("lang").value,
+    viewMode: $("viewMode").value,
+    askFolder: $("askFolder").value === "yes",
+  });
+  $("msg").textContent = "Ajustes guardados.";
 });
 
-load();
+$("clear").addEventListener("click", async () => {
+  $("token").value = "";
+  await saveSettings({ token: "" });
+  $("msg").textContent = "Token borrado de este navegador.";
+});
